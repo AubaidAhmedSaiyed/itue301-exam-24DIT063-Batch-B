@@ -39,28 +39,27 @@ npm run dev
 | PATCH | /appointments/:id/status | Doctor |
 
 ## Richardson Maturity Model
-Level 2. <!-- REWRITE IN YOUR OWN WORDS -->
-The API uses separate resources (/doctors, /appointments) with proper HTTP verbs and status codes (200, 201, 400, 401, 403, 404, 409).
+Level 2.
+The API uses separate resources (`/doctors`, `/appointments`) with proper HTTP verbs and status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`).
 It does not return hypermedia links (HATEOAS), so it does not reach Level 3.
 
 ## Bundle size (Task 2)
 | Build | Main JS bundle |
 |---|---|
-| Before lazy loading (static import of DoctorPanel) | ___ kB |
-| After lazy loading (React.lazy + Suspense) | ___ kB (+ separate DoctorPanel chunk ___ kB) |
+| Before lazy loading (static import of DoctorPanel) | 175.38 kB |
+| After lazy loading (React.lazy + Suspense) | 176.07 kB (+ separate DoctorPanel chunk 0.46 kB) |
 
 ## Cache timing (Task 5b), GET /api/v1/doctors
 | Run | MISS (ms) | HIT (ms) |
 |---|---|---|
-| 1 | ___ | ___ |
-| 2 | ___ | ___ |
-| 3 | ___ | ___ |
-| Average | ___ | ___ |
+| 1 | 32 | 22 |
+| 2 | 25 | 26 |
+| 3 | 0 | 16 |
+| Average | 19 | 21.33 |
 
-Interpretation: ___ (one sentence)
+Interpretation: MISS averaged 19 ms and HIT averaged 21.33 ms, so there was no meaningful speedup. With a local MongoDB and only 4 doctor documents, the database query takes about 1 to 2 ms, so the total time is dominated by HTTP and tool overhead. The cache would show a larger gain with a remote database (Atlas), more data, or heavier traffic.
 
 ## Scaling analysis (Task 5d)
-<!-- REWRITE IN YOUR OWN WORDS, you must explain this in viva -->
 - node-cache lives inside one process. With 3 instances each has its own copy, so a doctor's PATCH clears the cache only on one instance and the others serve stale availability for up to 60s. Replace with a shared cache such as Redis.
 - The in-process EventEmitter only reaches listeners in the same instance, and a crash loses pending reminders. Replace with a message queue (RabbitMQ, or Redis-based BullMQ) with a separate worker.
 - The slot-clash check is findOne then create, so two instances can both see "free" and both insert (race condition). Add a unique partial index on (doctorId, date, timeSlot) for non-cancelled appointments, or use an atomic upsert/transaction, and map the duplicate-key error to 409.

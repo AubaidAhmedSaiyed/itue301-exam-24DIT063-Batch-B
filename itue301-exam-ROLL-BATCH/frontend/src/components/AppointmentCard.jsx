@@ -21,16 +21,41 @@ export default function AppointmentCard({
   return (
     <div className="card">
       <div className="card-head">
-        <strong>{appointmentNo}</strong>
-        <span className="pill" style={{ background: STATUS_COLORS[status] }}>{status}</span>
+        <strong className="appt-no">{appointmentNo}</strong>
         {visitType === 'video' && <span className="tag">VIDEO</span>}
+        <span className="pill" style={{ background: STATUS_COLORS[status] }}>
+          {status}
+        </span>
       </div>
-      <p>Doctor: {doctorName}</p>
-      <p>Date: {formatDate(date)}</p>
-      <p>Time: {timeSlot}</p>
-      <p>Visit type: {visitType}</p>
-      <p>Fee: ₹{fee}</p>
-      {status === 'booked' && <button onClick={() => onCancel(appointmentNo)}>Cancel</button>}
+
+      <div className="card-meta">
+        <div className="meta-item">
+          <span className="meta-label">Doctor</span>
+          <span className="meta-value">{doctorName}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Date</span>
+          <span className="meta-value">{formatDate(date)}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Time Slot</span>
+          <span className="meta-value">{timeSlot}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Visit Type</span>
+          <span className="meta-value">{visitType}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Fee</span>
+          <span className="meta-value">₹{fee}</span>
+        </div>
+      </div>
+
+      {status === 'booked' && (
+        <button className="btn-cancel" onClick={() => onCancel(appointmentNo)}>
+          Cancel
+        </button>
+      )}
     </div>
   );
 }

@@ -40,7 +40,7 @@ export default function MyAppointmentsPage() {
         logout();
         navigate('/');
       } else {
-        alert(err.message);
+        setError(err.message);
       }
     }
   };
@@ -50,37 +50,67 @@ export default function MyAppointmentsPage() {
     (a) => (status === 'All' || a.status === status) && (type === 'All' || a.visitType === type)
   );
 
-  if (loading) return <p>Loading your appointments…</p>;
+  if (loading) {
+    return (
+      <div className="loading-box">
+        <span className="spinner" />
+        <span>Loading your appointments…</span>
+      </div>
+    );
+  }
+
   if (error) return <p className="msg err">{error}</p>;
 
   return (
     <div>
-      <h2>My Appointments</h2>
-      <div className="filters">
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          {['All', 'booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        <select value={type} onChange={(e) => setType(e.target.value)}>
-          {['All', 'in-person', 'video'].map((t) => <option key={t}>{t}</option>)}
-        </select>
+      <div className="page-header">
+        <div>
+          <h2>My Appointments</h2>
+          <p className="page-subtitle">
+            Showing {visible.length} of {appointments.length} appointments
+          </p>
+        </div>
       </div>
 
-      {visible.length === 0 && <p>No appointments found.</p>}
-      {visible.map((a) => (
-        <AppointmentCard
-          key={a._id}
-          appointmentNo={a.appointmentNo}
-          doctorName={a.doctorId?.name}
-          date={a.date}
-          timeSlot={a.timeSlot}
-          visitType={a.visitType}
-          status={a.status}
-          fee={a.fee}
-          onCancel={handleCancel}
-        />
-      ))}
+      <div className="filters">
+        <div className="filter-group">
+          <label htmlFor="statusFilter">Status</label>
+          <select id="statusFilter" value={status} onChange={(e) => setStatus(e.target.value)}>
+            {['All', 'booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'].map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-group">
+          <label htmlFor="typeFilter">Visit Type</label>
+          <select id="typeFilter" value={type} onChange={(e) => setType(e.target.value)}>
+            {['All', 'in-person', 'video'].map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {visible.length === 0 ? (
+        <div className="empty-state">No appointments match the selected filters.</div>
+      ) : (
+        <div className="cards-grid">
+          {visible.map((a) => (
+            <AppointmentCard
+              key={a._id}
+              appointmentNo={a.appointmentNo}
+              doctorName={a.doctorId?.name}
+              date={a.date}
+              timeSlot={a.timeSlot}
+              visitType={a.visitType}
+              status={a.status}
+              fee={a.fee}
+              onCancel={handleCancel}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

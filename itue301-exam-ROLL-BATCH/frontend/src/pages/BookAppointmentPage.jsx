@@ -29,6 +29,15 @@ export default function BookAppointmentPage() {
     ? visitType === 'video' ? Math.round(selected.consultationFee * 0.8) : selected.consultationFee
     : 0;
 
+  if (loadingDoctors) {
+    return (
+      <div className="loading-box">
+        <span className="spinner" />
+        <span>Loading doctors…</span>
+      </div>
+    );
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -47,37 +56,59 @@ export default function BookAppointmentPage() {
     }
   };
 
-  if (loadingDoctors) return <p>Loading doctors…</p>;
-
   return (
-    <form onSubmit={handleSubmit} className="form">
-      <h2>Book Appointment</h2>
+    <div className="panel form-panel">
+      <div className="page-header">
+        <div>
+          <h2>Book Appointment</h2>
+          <p className="page-subtitle">Video consultations automatically receive a 20% discount.</p>
+        </div>
+      </div>
 
-      <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required>
-        <option value="">Select doctor</option>
-        {doctors.map((d) => (
-          <option key={d._id} value={d._id} disabled={!d.isAvailable}>
-            {d.name} - {d.specialization} (₹{d.consultationFee}){!d.isAvailable ? ' - unavailable' : ''}
-          </option>
-        ))}
-      </select>
+      <form onSubmit={handleSubmit} className="form">
+        <div className="field">
+          <label htmlFor="doctor">Doctor</label>
+          <select id="doctor" value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required>
+            <option value="">Select doctor</option>
+            {doctors.map((d) => (
+              <option key={d._id} value={d._id} disabled={!d.isAvailable}>
+                {d.name} — {d.specialization} (₹{d.consultationFee}){!d.isAvailable ? ' — unavailable' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} required />
+        <div className="field">
+          <label htmlFor="date">Date</label>
+          <input id="date" type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} required />
+        </div>
 
-      <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} required>
-        <option value="">Select time slot</option>
-        {SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
+        <div className="field">
+          <label htmlFor="timeSlot">Time Slot</label>
+          <select id="timeSlot" value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} required>
+            <option value="">Select time slot</option>
+            {SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
 
-      <select value={visitType} onChange={(e) => setVisitType(e.target.value)}>
-        <option value="in-person">in-person</option>
-        <option value="video">video</option>
-      </select>
+        <div className="field">
+          <label htmlFor="visitType">Visit Type</label>
+          <select id="visitType" value={visitType} onChange={(e) => setVisitType(e.target.value)}>
+            <option value="in-person">in-person</option>
+            <option value="video">video (20% off)</option>
+          </select>
+        </div>
 
-      <p><strong>Payable fee: ₹{payableFee}</strong></p>
+        <div className="fee-box">
+          <span>Payable fee: ₹{payableFee}</span>
+        </div>
 
-      <button type="submit" disabled={submitting}>{submitting ? 'Booking…' : 'Book'}</button>
-      {result && <p className={result.ok ? 'msg ok' : 'msg err'}>{result.text}</p>}
-    </form>
+        <button type="submit" className="btn-primary" disabled={submitting}>
+          {submitting ? 'Booking…' : 'Confirm Booking'}
+        </button>
+
+        {result && <p className={result.ok ? 'msg ok' : 'msg err'}>{result.text}</p>}
+      </form>
+    </div>
   );
 }

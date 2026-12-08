@@ -82,7 +82,7 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   }
   const next = STATUS_FLOW[idx + 1];
   // if client names a target status it must be exactly the next one (no skipping, no going back)
-  if (req.body.status !== undefined && req.body.status !== next) {
+  if (req.body && req.body.status !== undefined && req.body.status !== next) {
     return res.status(400).json({
       success: false,
       message: `Invalid move. ${appointment.status} can only move to ${next}`,

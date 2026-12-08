@@ -4,7 +4,7 @@ const User = require('../models/User');
 const { asyncHandler } = require('../utils/helpers');
 
 exports.register = asyncHandler(async (req, res) => {
-  const { name, email, password, phone } = req.body;
+  const { name, email, password, phone } = req.body || {};
   if (typeof password !== 'string' || password.length < 6) {
     return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
   }
@@ -18,8 +18,8 @@ exports.register = asyncHandler(async (req, res) => {
 });
 
 exports.login = asyncHandler(async (req, res) => {
-  const email = String(req.body.email || '').toLowerCase();
-  const password = String(req.body.password || '');
+  const email = String(req.body?.email || '').toLowerCase();
+  const password = String(req.body?.password || '');
   const user = await User.findOne({ email }).select('+password');
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ success: false, message: 'Invalid email or password' });

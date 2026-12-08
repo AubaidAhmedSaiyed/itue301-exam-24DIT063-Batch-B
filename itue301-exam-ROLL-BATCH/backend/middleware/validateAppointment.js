@@ -4,7 +4,7 @@ const { toUTCMidnight } = require('../utils/helpers');
 
 // runs before any DB call
 module.exports = (req, res, next) => {
-  const { doctorId, date, timeSlot, visitType } = req.body;
+  const { doctorId, date, timeSlot, visitType } = req.body || {};
   const bad = (message) => res.status(400).json({ success: false, message });
 
   if (typeof doctorId !== 'string' || !mongoose.isValidObjectId(doctorId)) return bad('doctorId is invalid');
